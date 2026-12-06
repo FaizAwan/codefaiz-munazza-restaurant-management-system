@@ -1,0 +1,404 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>BistroFlow — Restaurant Management System</title>
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <div class="app-shell">
+    <!-- Sidebar Navigation -->
+    <aside class="sidebar" id="sidebar">
+      <div class="brand">
+        <div class="brand-logo" aria-hidden="true">🍽️</div>
+        <div>
+          <div class="brand-name">BistroFlow</div>
+          <div class="brand-sub">Restaurant POS &amp; KDS</div>
+        </div>
+      </div>
+
+      <!-- User / Role Switcher -->
+      <div class="role-card">
+        <label for="roleSelect" class="role-label">Active User Role</label>
+        <select id="roleSelect" class="role-select" aria-label="Active User Role">
+          <option value="owner">👑 Owner (Full Access)</option>
+          <option value="waiter">🧑‍🍳 Waiter (Tables &amp; Orders)</option>
+          <option value="kitchen">🔥 Kitchen (KDS Screen)</option>
+          <option value="cashier">💳 Cashier (Bills &amp; Pay)</option>
+        </select>
+        <div class="role-hint" id="roleHint">Full access to all operations &amp; data</div>
+      </div>
+
+      <nav class="nav-menu" id="navMenu" aria-label="Main Navigation">
+        <button class="nav-item active" data-view="dashboard">
+          <span class="nav-icon">📊</span>
+          <span>Dashboard</span>
+        </button>
+        <button class="nav-item" data-view="tables">
+          <span class="nav-icon">🪑</span>
+          <span>Table Orders</span>
+          <span class="nav-badge" id="badgeTables">0</span>
+        </button>
+        <button class="nav-item" data-view="kitchen">
+          <span class="nav-icon">🍳</span>
+          <span>Kitchen Screen</span>
+          <span class="nav-badge badge-warn" id="badgeKitchen">0</span>
+        </button>
+        <button class="nav-item" data-view="bills">
+          <span class="nav-icon">🧾</span>
+          <span>Bills &amp; Cashier</span>
+          <span class="nav-badge badge-accent" id="badgeBills">0</span>
+        </button>
+        <button class="nav-item" data-view="delivery">
+          <span class="nav-icon">🛵</span>
+          <span>Delivery Orders</span>
+          <span class="nav-badge" id="badgeDelivery">0</span>
+        </button>
+        <button class="nav-item" data-view="menu">
+          <span class="nav-icon">📖</span>
+          <span>Menu</span>
+        </button>
+        <button class="nav-item" data-view="database">
+          <span class="nav-icon">🗄️</span>
+          <span>Data Tables</span>
+        </button>
+      </nav>
+
+      <div class="sidebar-footer">
+        <button class="btn btn-ghost btn-sm btn-block" id="btnResetDemo" title="Restore sample restaurant data">
+          ↺ Reset Demo Data
+        </button>
+      </div>
+    </aside>
+
+    <!-- Main Content Area -->
+    <div class="main-wrap">
+      <header class="topbar">
+        <div class="topbar-left">
+          <button class="menu-toggle" id="menuToggle" aria-label="Toggle Menu">☰</button>
+          <div>
+            <h1 class="page-title" id="pageTitle">Dashboard</h1>
+            <p class="page-subtitle" id="pageSubtitle">Live overview of tables, kitchen, deliveries, and revenue</p>
+          </div>
+        </div>
+        <div class="topbar-right">
+          <div class="live-clock" id="liveClock">--:--</div>
+          <div class="user-pill" id="userPill">👑 Owner</div>
+        </div>
+      </header>
+
+      <main class="content" id="mainContent">
+        <!-- 1. DASHBOARD VIEW -->
+        <section class="view active" id="view-dashboard">
+          <div class="quick-actions" id="dashboardQuickActions">
+            <button class="btn btn-primary" data-goto="tables">+ New Table Order</button>
+            <button class="btn btn-secondary" data-goto="delivery">+ New Delivery Order</button>
+            <button class="btn btn-outline" data-goto="kitchen">Open Kitchen Screen</button>
+            <button class="btn btn-outline" data-goto="bills">Settle Bills</button>
+          </div>
+
+          <div class="kpi-grid" id="dashboardKpis"></div>
+
+          <div class="dashboard-grid">
+            <div class="card">
+              <div class="card-header">
+                <h2>Floor &amp; Table Snapshot</h2>
+                <button class="btn btn-ghost btn-sm" data-goto="tables">Manage Tables →</button>
+              </div>
+              <div class="mini-tables-grid" id="dashTablesGrid"></div>
+            </div>
+
+            <div class="card">
+              <div class="card-header">
+                <h2>Kitchen Queue Status</h2>
+                <button class="btn btn-ghost btn-sm" data-goto="kitchen">Kitchen Screen →</button>
+              </div>
+              <div class="dash-list" id="dashKitchenQueue"></div>
+            </div>
+
+            <div class="card">
+              <div class="card-header">
+                <h2>Top Selling Menu Items</h2>
+                <button class="btn btn-ghost btn-sm" data-goto="menu">View Menu →</button>
+              </div>
+              <div class="top-items-list" id="dashTopItems"></div>
+            </div>
+
+            <div class="card">
+              <div class="card-header">
+                <h2>Recent Orders</h2>
+                <button class="btn btn-ghost btn-sm" data-goto="bills">View Bills →</button>
+              </div>
+              <div class="dash-list" id="dashRecentOrders"></div>
+            </div>
+          </div>
+        </section>
+
+        <!-- 2. TABLE ORDERS VIEW -->
+        <section class="view" id="view-tables">
+          <div class="split-layout tables-layout">
+            <!-- Floor Plan -->
+            <div class="card">
+              <div class="card-header">
+                <div>
+                  <h2>Restaurant Floor Plan</h2>
+                  <p class="muted-sm">Click any table to take or manage its order</p>
+                </div>
+                <div class="legend">
+                  <span class="legend-item"><i class="dot dot-available"></i>Available</span>
+                  <span class="legend-item"><i class="dot dot-occupied"></i>Occupied</span>
+                  <span class="legend-item"><i class="dot dot-bill"></i>Bill Requested</span>
+                </div>
+              </div>
+              <div class="tables-grid" id="tablesGrid"></div>
+            </div>
+
+            <!-- Active Table Order Builder -->
+            <div class="card order-builder-card">
+              <div class="card-header">
+                <div>
+                  <h2 id="selectedTableTitle">Select a Table</h2>
+                  <p class="muted-sm" id="selectedTableMeta">Choose a table on the left to start</p>
+                </div>
+                <span class="status-pill" id="selectedTableBadge">—</span>
+              </div>
+
+              <div id="tableOrderEmpty" class="empty-state">
+                <div class="empty-icon">🪑</div>
+                <p>Select any table from the floor plan to start a new dine-in order or update an active table.</p>
+              </div>
+
+              <div id="tableOrderPanel" class="hidden">
+                <!-- Quick Menu Picker -->
+                <div class="picker-toolbar">
+                  <input type="search" id="tableMenuSearch" class="input" placeholder="Search menu items..." />
+                  <select id="tableMenuCategory" class="input select-sm"></select>
+                </div>
+                <div class="mini-menu-grid" id="tableMenuGrid"></div>
+
+                <!-- Current Order Items -->
+                <div class="order-cart">
+                  <div class="cart-header">
+                    <h3>Order Ticket <span id="tableOrderNum" class="muted-sm"></span></h3>
+                    <span class="status-pill" id="tableOrderStatusPill">Draft</span>
+                  </div>
+                  <div class="cart-items" id="tableCartItems"></div>
+                  <div class="cart-summary">
+                    <div class="summary-row"><span>Subtotal</span><strong id="tableSubtotal">$0.00</strong></div>
+                    <div class="summary-row"><span>Tax (8%)</span><span id="tableTax">$0.00</span></div>
+                    <div class="summary-row total"><span>Total</span><strong id="tableTotal">$0.00</strong></div>
+                  </div>
+                  <div class="cart-actions" id="tableOrderActions"></div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- 3. KITCHEN SCREEN (KDS) VIEW -->
+        <section class="view" id="view-kitchen">
+          <div class="toolbar-card">
+            <div class="filter-tabs" id="kitchenFilterTabs">
+              <button class="chip active" data-kfilter="active">All Active</button>
+              <button class="chip" data-kfilter="pending">Pending</button>
+              <button class="chip" data-kfilter="preparing">Preparing</button>
+              <button class="chip" data-kfilter="ready">Ready to Serve</button>
+            </div>
+            <div class="kds-stats" id="kdsStats"></div>
+          </div>
+          <div class="kds-grid" id="kdsGrid"></div>
+        </section>
+
+        <!-- 4. BILLS & CASHIER VIEW -->
+        <section class="view" id="view-bills">
+          <div class="split-layout bills-layout">
+            <div class="card">
+              <div class="card-header">
+                <h2>Orders &amp; Bills</h2>
+                <div class="filter-tabs" id="billsFilterTabs">
+                  <button class="chip active" data-bfilter="unpaid">Unpaid</button>
+                  <button class="chip" data-bfilter="paid">Paid History</button>
+                  <button class="chip" data-bfilter="all">All</button>
+                </div>
+              </div>
+              <div class="bills-list" id="billsList"></div>
+            </div>
+
+            <div class="card receipt-card" id="receiptPanel">
+              <div class="empty-state" id="receiptEmpty">
+                <div class="empty-icon">🧾</div>
+                <p>Select an order on the left to inspect its itemized bill, apply discount, and process payment.</p>
+              </div>
+              <div id="receiptContent" class="hidden"></div>
+            </div>
+          </div>
+        </section>
+
+        <!-- 5. DELIVERY ORDERS VIEW -->
+        <section class="view" id="view-delivery">
+          <div class="split-layout delivery-layout">
+            <!-- Create Delivery Order -->
+            <div class="card">
+              <div class="card-header">
+                <h2>New Delivery Order</h2>
+              </div>
+              <form id="deliveryForm" class="stack-form">
+                <div class="form-row">
+                  <div class="form-group">
+                    <label for="delCustomerName">Customer Name *</label>
+                    <input type="text" id="delCustomerName" class="input" required placeholder="e.g. Sarah Jenkins" />
+                  </div>
+                  <div class="form-group">
+                    <label for="delCustomerPhone">Phone *</label>
+                    <input type="tel" id="delCustomerPhone" class="input" required placeholder="e.g. 555-0148" />
+                  </div>
+                </div>
+                <div class="form-group">
+                  <label for="delAddress">Delivery Address *</label>
+                  <input type="text" id="delAddress" class="input" required placeholder="Street, Apt/Suite, Landmark" />
+                </div>
+
+                <div class="form-group">
+                  <label>Add Menu Items</label>
+                  <div class="picker-toolbar">
+                    <input type="search" id="delMenuSearch" class="input" placeholder="Search dishes..." />
+                    <select id="delMenuCategory" class="input select-sm"></select>
+                  </div>
+                  <div class="mini-menu-grid" id="delMenuGrid"></div>
+                </div>
+
+                <div class="order-cart">
+                  <div class="cart-header">
+                    <h3>Delivery Basket</h3>
+                    <button type="button" class="btn btn-ghost btn-sm" id="btnClearDelCart">Clear</button>
+                  </div>
+                  <div class="cart-items" id="delCartItems"></div>
+                  <div class="cart-summary">
+                    <div class="summary-row"><span>Subtotal</span><strong id="delSubtotal">$0.00</strong></div>
+                    <div class="summary-row"><span>Tax (8%)</span><span id="delTax">$0.00</span></div>
+                    <div class="summary-row total"><span>Total</span><strong id="delTotal">$0.00</strong></div>
+                  </div>
+                </div>
+
+                <button type="submit" class="btn btn-primary btn-block">Place Delivery Order</button>
+              </form>
+            </div>
+
+            <!-- Active & Recent Delivery Orders -->
+            <div class="card">
+              <div class="card-header">
+                <h2>Delivery Queue</h2>
+                <div class="filter-tabs" id="deliveryFilterTabs">
+                  <button class="chip active" data-dfilter="active">Active</button>
+                  <button class="chip" data-dfilter="completed">Completed</button>
+                </div>
+              </div>
+              <div class="delivery-list" id="deliveryList"></div>
+            </div>
+          </div>
+        </section>
+
+        <!-- 6. MENU VIEW -->
+        <section class="view" id="view-menu">
+          <div class="toolbar-card">
+            <div class="toolbar-left">
+              <input type="search" id="menuSearch" class="input" placeholder="Search menu by name or description..." />
+              <div class="filter-tabs" id="menuCategoryTabs"></div>
+            </div>
+            <button class="btn btn-primary" id="btnAddMenuItem">+ Add Menu Item</button>
+          </div>
+          <div class="menu-cards-grid" id="menuCardsGrid"></div>
+        </section>
+
+        <!-- 7. DATA TABLES VIEW -->
+        <section class="view" id="view-database">
+          <div class="toolbar-card">
+            <div class="filter-tabs" id="dbTableTabs">
+              <button class="chip active" data-dbtable="menu_items">menu_items</button>
+              <button class="chip" data-dbtable="tables">tables</button>
+              <button class="chip" data-dbtable="orders">orders</button>
+              <button class="chip" data-dbtable="order_items">order_items</button>
+            </div>
+            <div class="toolbar-right">
+              <input type="search" id="dbSearch" class="input" placeholder="Filter table rows..." />
+              <button class="btn btn-outline btn-sm" id="btnExportJson">Export JSON</button>
+            </div>
+          </div>
+          <div class="card">
+            <div class="card-header">
+              <div>
+                <h2 id="dbTableTitle">menu_items</h2>
+                <p class="muted-sm" id="dbTableDesc"></p>
+              </div>
+              <span class="status-pill" id="dbRowCount">0 rows</span>
+            </div>
+            <div class="table-scroll">
+              <table class="data-table" id="dbDataTable"></table>
+            </div>
+          </div>
+        </section>
+      </main>
+    </div>
+  </div>
+
+  <!-- Add / Edit Menu Item Modal -->
+  <div class="modal-backdrop hidden" id="menuModalBackdrop" role="dialog" aria-modal="true" aria-labelledby="menuModalTitle">
+    <div class="modal">
+      <div class="modal-header">
+        <h2 id="menuModalTitle">Add Menu Item</h2>
+        <button class="icon-btn" id="btnCloseMenuModal" aria-label="Close">✕</button>
+      </div>
+      <form id="menuItemForm" class="stack-form">
+        <input type="hidden" id="editMenuId" />
+        <div class="form-group">
+          <label for="menuItemName">Item Name *</label>
+          <input type="text" id="menuItemName" class="input" required placeholder="e.g. Grilled Salmon" />
+        </div>
+        <div class="form-row">
+          <div class="form-group">
+            <label for="menuItemCategory">Category *</label>
+            <select id="menuItemCategory" class="input" required>
+              <option value="Starters">Starters</option>
+              <option value="Mains">Mains</option>
+              <option value="Grill & BBQ">Grill &amp; BBQ</option>
+              <option value="Sides">Sides</option>
+              <option value="Drinks">Drinks</option>
+              <option value="Desserts">Desserts</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label for="menuItemPrice">Price ($) *</label>
+            <input type="number" id="menuItemPrice" class="input" step="0.01" min="0.50" required placeholder="14.99" />
+          </div>
+        </div>
+        <div class="form-row">
+          <div class="form-group">
+            <label for="menuItemPrep">Prep Time (mins)</label>
+            <input type="number" id="menuItemPrep" class="input" min="1" max="120" value="15" />
+          </div>
+          <div class="form-group checkbox-group">
+            <label class="checkbox-label">
+              <input type="checkbox" id="menuItemAvailable" checked />
+              <span>Available for ordering</span>
+            </label>
+          </div>
+        </div>
+        <div class="form-group">
+          <label for="menuItemDesc">Description</label>
+          <textarea id="menuItemDesc" class="input" rows="2" placeholder="Short description or allergens..."></textarea>
+        </div>
+        <div class="modal-actions">
+          <button type="button" class="btn btn-ghost" id="btnCancelMenuModal">Cancel</button>
+          <button type="submit" class="btn btn-primary">Save Menu Item</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Toast Container -->
+  <div class="toast-container" id="toastContainer" aria-live="polite"></div>
+
+  <script defer src="app.js"></script>
+</body>
+</html>

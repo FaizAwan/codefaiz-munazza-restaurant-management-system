@@ -1,2 +1,5 @@
-# codefaiz-munazza-restaurant-management-system
-Restaurant Management System by Munazza khan
+# Restaurant Management System
+
+Built by **Munazza khan** with CodeFaiz Studio.
+
+Live website: https://smartestdeveloper.tech/munazza/restaurant-management-system/
